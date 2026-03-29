@@ -1,0 +1,171 @@
+---
+title: "DATA620-W4"
+author: "Ana Collado"
+format: html
+embed-resources: true
+fig-align: center
+toc: true
+toc-depth: 6
+toc-expand: true
+execute: 
+  warning: false
+  error: false
+editor: visual
+jupyter: python3
+---
+
+# Centrality Measures
+
+::: {.callout-note appearance="minimal" icon="false"}
+Centrality measures can be used to predict (positive or negative) outcomes for a
+node.
+
+Your task in this week’s assignment is to identify an interesting set of network
+data that is available on the web (either through web scraping or web APIs) that
+could be used for analyzing and comparing centrality measures across nodes. As
+an additional constraint, there should be at least one categorical variable
+available for each node (such as “Male” or “Female”; “Republican”, “Democrat,”
+or “Undecided”, etc.)
+
+In addition to identifying your data source, you should create a high level plan
+that describes how you would load the data for analysis, and describe a
+hypothetical outcome that could be predicted from comparing degree centrality
+across categorical groups.
+
+For this week’s assignment, you are not required to actually load or analyze the
+data.
+:::
+
+#### Data Load
+
+```{python}
+#| echo: true
+#| warning: false
+#| error: false
+
+import pandas as pd
+
+```
+
+## The Source
+
+For this assignment, I'd be interested in a dataset provided by FiveThirtyEight
+to the public through their Github– Congressional Resignations. FiveThirtyEight
+was an iconic data journalism group that was shut down by ABC News in early
+2025. I've admired the way they visualized their data because it was very
+readable. The longer one looks the more details one notices.
+
+--------------------------------------------------------------------------------
+
+![](fivethirtyeight_viz3.png){fig-align="center" width="728"}
+
+![](fivethirtyeight_viz1.png){fig-align="center" width="721"}
+
+![](fivethirtyeight_viz2.png){fig-align="center"}
+
+```{python}
+#| echo: false
+import base64
+from IPython.display import HTML
+
+with open("interactive-viz.gif", "rb") as f:
+  data= base64.b64encode(f.read()).decode("utf-8")
+
+HTML(f'<img src="data:image/gif;base64,{data}" width="600">')
+```
+
+--------------------------------------------------------------------------------
+
+They were certainly loved for more than their visualizations. Unbeknownst to me
+they were the sources of information to news outlets for a long time due to
+their quality predictive models. I was unfamiliar with predictive modeling at
+the time (I can't say I ever will feel familiar!) and didn't know the data, data
+quality, and thought process that goes into building and maintaining a model.
+
+Their founder, Nate Silver, left FIveThirtyEight a few years before the group
+was shutdown. He took his models with him which expedited the group death. Their
+accuracy suffered for it though their visualization style is still appreciated.
+
+Silver Bulletin is Nate's own and visualizations are slightly bolder but retain
+the clarity.
+
+![](Silver Bulletin.png){fig-align="center"}
+
+# The Data
+
+```{python}
+quit=pd.read_csv("congressional_resignations.csv")
+quit.head()
+```
+
+```{python}
+quit.describe()
+```
+
+The data includes a dictionary for the coded last column, which explains the
+reason why the member quit congress:
+
+```{python}
+#| echo: false
+#| eval: true
+
+dictionary = pd.DataFrame({
+    "Code": list("XABCDEFGHI"),
+    "Category": ["Unwanted sexual contact", "Consensual sex scandals", "Other scandals", "Other office", "Private sector", "Health/family", "Other", "Left early", "Military service", "Election overturned"]})
+```
+
+```{python}
+dictionary
+```
+
+## The Plan:
+
+### Prep
+
+To prepare the data I would need to create a column for the sex of each member
+listed. I could accomplish this is a few ways. I could source a list that *does*
+explicitly state the members' sex and join the column by name. [This list would
+probably
+work.](https://github.com/unitedstates/congress-legislators?tab=readme-ov-file)
+Alternatively, the list of women in congress in much shorter. I could create the
+list then with an ifelse statement mark all matches "F", else "M".
+
+### Structure
+
+The data can be used for a Bipartite graph where each member is a node connected
+to a reason for resignation. I can color the nodes by politician party.
+Calculating degree centrality on the category would visually identify the most
+common resignation type. Members with high degree centrality (probably no more
+than 2 (degree \>1)) would not be common.
+
+In this same graph, if political party is a node instead of just a color, it
+would probably become a hub and the party with most members would have a high
+degree centrality, while political party with the highest eigenvector centrality
+would depict which party dominates resigning in this context.
+
+If I anchor resignation date (by decade) as nodes, I can use member names as
+edges to connect to resignation categories and party. This would be an
+interesting miltipartite graph. The decade nodes with the highest degree
+centrality have the highest turnover (and likely plenty of news articles
+available with context!) But it would also be interesting to see if there is a
+decade with a high degree centrality, but low eigenvector centrality. It would
+be dominated by one category.
+
+If I wanted to complicate things I could probably add a column for sitting
+president. A president node with high degree centrality would also have high
+eigenvector centrality. They would be the most influential president in
+connection to a variety of resignation categories.
+
+# References:
+
+*A Few Words About FiveThirtyEight* by Nate Silver
+
+<https://www.natesilver.net/p/a-few-words-about-fivethirtyeight>
+
+*FiveThirtyEight offers forecast before 1st vice presidential debate*
+
+<https://www.youtube.com/watch?v=e306YjZACaE>
+
+Silver Bulletin
+
+<https://www.natesilver.net/>
